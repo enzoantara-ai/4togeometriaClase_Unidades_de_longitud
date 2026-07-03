@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego: Unidades de Longitud — Wise House School</title>
+<style>
+  :root{ --blue:#1F4E79; --mid:#2E75B6; --green:#4C9A2A; --orange:#E07B39;
+         --purple:#7B5BA6; --teal:#2AA198; --light:#EAF1F8; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:linear-gradient(135deg,#e8f0fa,#f4f7fb);min-height:100vh;
+       display:flex;align-items:center;justify-content:center;padding:16px;color:#222}
+  .card{background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(31,78,121,.18);
+        width:100%;max-width:640px;overflow:hidden}
+  header{background:var(--blue);color:#fff;padding:20px 26px;text-align:center}
+  header h1{font-size:1.4rem;margin-bottom:4px}
+  header p{opacity:.85;font-size:.85rem;font-style:italic}
+  .tabs{display:flex;background:var(--light)}
+  .tab{flex:1;padding:14px 6px;text-align:center;cursor:pointer;font-weight:700;
+       color:var(--mid);border:none;background:none;font-size:.98rem;transition:.15s;border-bottom:3px solid transparent}
+  .tab.active{color:var(--blue);border-bottom:3px solid var(--blue);background:#fff}
+  .tab:hover:not(.active){background:#dfeaf6}
+  .body{padding:26px;min-height:360px}
+  .section{display:none} .section.active{display:block}
+
+  /* APRENDE */
+  .scale{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 6px}
+  .unit{padding:10px 8px;border-radius:10px;text-align:center;min-width:64px;font-weight:700;color:#fff;font-size:.85rem}
+  .unit small{display:block;font-weight:400;font-size:.68rem;opacity:.9}
+  .mult{background:var(--purple)} .base{background:var(--orange)} .sub{background:var(--teal)}
+  .rule{background:var(--light);border-radius:12px;padding:14px 16px;margin:14px 0;line-height:1.6;font-size:.96rem}
+  .rule b{color:var(--blue)}
+  .ex{border-left:4px solid var(--green);background:#f2f9ee;padding:12px 14px;border-radius:8px;margin:10px 0;font-size:.95rem}
+  .ex b{color:var(--green)}
+
+  /* MEMORIA */
+  .memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .memcard{aspect-ratio:1;border-radius:12px;background:var(--blue);cursor:pointer;
+           display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+           font-size:.82rem;text-align:center;padding:4px;transition:.25s;user-select:none;
+           box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .memcard.flipped{background:#fff;color:var(--blue);border:2px solid var(--mid)}
+  .memcard.matched{background:#e6f4e1;color:var(--green);border:2px solid var(--green);cursor:default}
+  .memcard .back{font-size:1.6rem}
+  .meminfo{text-align:center;margin-top:14px;font-weight:600;color:var(--blue)}
+
+  /* QUIZ */
+  .qbar{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600;color:var(--blue);margin-bottom:10px}
+  .progress{height:8px;background:#e3e9f1;border-radius:8px;overflow:hidden;margin-bottom:18px}
+  .progress > div{height:100%;background:var(--green);width:0;transition:.4s}
+  .q{font-size:1.15rem;font-weight:700;color:var(--blue);margin-bottom:16px;line-height:1.4}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{padding:15px;border:2px solid #d6e0ee;border-radius:14px;background:#fff;
+       font-size:1.05rem;cursor:pointer;text-align:center;font-weight:700;color:#333;transition:.15s}
+  .opt:hover:not(:disabled){border-color:var(--mid);background:var(--light);transform:translateY(-2px)}
+  .opt:disabled{cursor:default}
+  .opt.correct{background:#e6f4e1;border-color:var(--green);color:var(--green)}
+  .opt.wrong{background:#fbe3da;border-color:var(--orange);color:var(--orange)}
+  .fb{margin-top:16px;padding:14px;border-radius:12px;font-size:.95rem;display:none;line-height:1.5}
+  .fb.ok{background:#e6f4e1;color:#2e6b16;display:block}
+  .fb.no{background:#fdeee7;color:#a64a1a;display:block}
+  .btn{margin-top:18px;width:100%;padding:15px;border:none;border-radius:14px;
+       background:var(--blue);color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover{background:#163b5c}
+  .btn.hidden{display:none}
+  .end{text-align:center;padding:14px 0}
+  .score-big{font-size:3.2rem;font-weight:800;color:var(--blue)}
+  .emoji{font-size:3rem;margin-bottom:10px}
+  .msg{font-size:1.1rem;color:#444;margin:10px 0 20px}
+  footer{text-align:center;font-size:.75rem;color:#999;padding:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>📏 Unidades de Longitud</h1>
+    <p>Wise House School · 4to de Primaria</p>
+  </header>
+  <div class="tabs">
+    <button class="tab active" data-s="aprende">📖 Aprende</button>
+    <button class="tab" data-s="memoria">🧠 Memoria</button>
+    <button class="tab" data-s="quiz">✏️ Quiz</button>
+  </div>
+  <div class="body">
+
+    <!-- APRENDE -->
+    <div class="section active" id="aprende">
+      <p style="font-weight:600;color:var(--blue)">El metro (m) es la unidad principal para medir longitud.</p>
+      <div class="scale">
+        <div class="unit mult">km<small>×1000</small></div>
+        <div class="unit mult">hm<small>×100</small></div>
+        <div class="unit mult">dam<small>×10</small></div>
+        <div class="unit base">m<small>base</small></div>
+        <div class="unit sub">dm<small>÷10</small></div>
+        <div class="unit sub">cm<small>÷100</small></div>
+        <div class="unit sub">mm<small>÷1000</small></div>
+      </div>
+      <div class="rule">
+        A la izquierda del metro están los <b>múltiplos</b> (más grandes) y a la derecha los <b>submúltiplos</b> (más pequeños).<br><br>
+        <b>→ Bajar</b> un escalón (de mayor a menor): <b>× 10</b><br>
+        <b>← Subir</b> un escalón (de menor a mayor): <b>÷ 10</b>
+      </div>
+      <div class="ex"><b>Ejemplo 1:</b> 1 km a hm → bajo 1 escalón → 1 × 10 = <b>10 hm</b></div>
+      <div class="ex"><b>Ejemplo 2:</b> 8 m a cm → bajo 2 escalones → 8 × 100 = <b>800 cm</b></div>
+      <div class="ex"><b>Ejemplo 3:</b> 120 hm a km → subo 1 escalón → 120 ÷ 10 = <b>12 km</b></div>
+      <button class="btn" onclick="go('memoria')">Ahora juega Memoria →</button>
+    </div>
+
+    <!-- MEMORIA -->
+    <div class="section" id="memoria">
+      <p style="font-size:.92rem;color:#555">Encuentra las parejas: cada unidad con su equivalencia. Toca dos cartas.</p>
+      <div class="memgrid" id="memgrid"></div>
+      <div class="meminfo" id="meminfo">Parejas: 0 / 4 · Intentos: 0</div>
+      <button class="btn hidden" id="memReset" onclick="startMemoria()">🔄 Repetir memoria</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="section" id="quiz">
+      <div class="qbar"><span id="counter">Pregunta 1 / 10</span><span id="score">Puntos: 0</span></div>
+      <div class="progress"><div id="pbar"></div></div>
+      <div id="qgame">
+        <div class="q" id="question"></div>
+        <div class="opts" id="opts"></div>
+        <div class="fb" id="fb"></div>
+        <button class="btn hidden" id="next">Siguiente →</button>
+      </div>
+    </div>
+
+  </div>
+  <footer>Practica cuantas veces quieras · Profesor Enzo Antara</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.s));
+function go(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.s===name));
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===name));
+  if(name==='quiz') renderQuiz();
+  if(name==='memoria') startMemoria();
+}
+
+/* ---------- MEMORIA ---------- */
+const PAIRS=[
+  ["1 km","1000 m"], ["1 m","100 cm"], ["1 dam","10 m"], ["1 dm","10 cm"]
+];
+let memCards=[], memFlipped=[], memMatched=0, memTries=0, memLock=false;
+function startMemoria(){
+  memMatched=0; memTries=0; memFlipped=[]; memLock=false;
+  memCards=[];
+  PAIRS.forEach((p,i)=>{ memCards.push({t:p[0],id:i}); memCards.push({t:p[1],id:i}); });
+  for(let i=memCards.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [memCards[i],memCards[j]]=[memCards[j],memCards[i]]; }
+  const grid=$('memgrid'); grid.innerHTML='';
+  memCards.forEach((c,idx)=>{
+    const el=document.createElement('div');
+    el.className='memcard'; el.dataset.idx=idx;
+    el.innerHTML='<span class="back">?</span>';
+    el.onclick=()=>flip(idx,el);
+    grid.appendChild(el);
+  });
+  $('memReset').classList.add('hidden');
+  updateMemInfo();
+}
+function flip(idx,el){
+  if(memLock||el.classList.contains('flipped')||el.classList.contains('matched')) return;
+  el.classList.add('flipped'); el.textContent=memCards[idx].t;
+  memFlipped.push({idx,el});
+  if(memFlipped.length===2){
+    memLock=true; memTries++;
+    const [a,b]=memFlipped;
+    if(memCards[a.idx].id===memCards[b.idx].id){
+      setTimeout(()=>{ a.el.classList.add('matched'); b.el.classList.add('matched');
+        memMatched++; memFlipped=[]; memLock=false; updateMemInfo();
+        if(memMatched===PAIRS.length){ $('meminfo').innerHTML='🎉 ¡Todas las parejas! Intentos: '+memTries; $('memReset').classList.remove('hidden'); }
+      },450);
+    } else {
+      setTimeout(()=>{ a.el.classList.remove('flipped'); a.el.innerHTML='<span class="back">?</span>';
+        b.el.classList.remove('flipped'); b.el.innerHTML='<span class="back">?</span>';
+        memFlipped=[]; memLock=false; updateMemInfo(); },800);
+    }
+  }
+}
+function updateMemInfo(){ if(memMatched<PAIRS.length) $('meminfo').textContent=`Parejas: ${memMatched} / ${PAIRS.length} · Intentos: ${memTries}`; }
+
+/* ---------- QUIZ ---------- */
+const QUESTIONS=[
+  {q:"¿Cuál es la unidad principal de longitud del Sistema Internacional?",
+   o:["El kilómetro","El metro","El centímetro","El litro"],a:1,
+   e:"El metro (m) es la unidad base. A su izquierda los múltiplos y a su derecha los submúltiplos."},
+  {q:"Para bajar un escalón (de mayor a menor), ¿qué operación se hace?",
+   o:["Multiplicar por 10","Dividir entre 10","Sumar 10","Restar 10"],a:0,
+   e:"Bajar un escalón = ×10. Subir un escalón = ÷10."},
+  {q:"¿Cuántos hectómetros tiene 1 kilómetro?",
+   o:["100 hm","10 hm","1000 hm","1 hm"],a:1,
+   e:"De km a hm bajamos 1 escalón → 1 × 10 = 10 hm."},
+  {q:"¿Cuántos decámetros tiene 1 hectómetro?",
+   o:["10 dam","100 dam","1 dam","5 dam"],a:0,
+   e:"De hm a dam bajamos 1 escalón → 1 × 10 = 10 dam."},
+  {q:"¿Cuántos centímetros tiene 1 decímetro?",
+   o:["1 cm","100 cm","10 cm","1000 cm"],a:2,
+   e:"De dm a cm bajamos 1 escalón → 1 × 10 = 10 cm."},
+  {q:"Una pizarra mide 240 cm. ¿A cuántos decímetros equivale?",
+   o:["24 dm","2400 dm","2,4 dm","240 dm"],a:0,
+   e:"De cm a dm subimos 1 escalón → 240 ÷ 10 = 24 dm."},
+  {q:"Aurelio caminó 35 hm y luego 45 hm. ¿Cuántos km caminó en total?",
+   o:["80 km","8 km","800 km","0,8 km"],a:1,
+   e:"35 + 45 = 80 hm → 80 ÷ 10 = 8 km."},
+  {q:"Una varilla de 2 m se divide en 5 partes iguales. ¿Cuánto mide cada parte?",
+   o:["40 cm","400 cm","4 cm","20 cm"],a:0,
+   e:"2 m = 200 cm → 200 ÷ 5 = 40 cm."},
+  {q:"Un tractor construye 4 hm por día. ¿Cuántos km avanza en 30 días?",
+   o:["120 km","12 km","1,2 km","1200 km"],a:1,
+   e:"4 × 30 = 120 hm → 120 ÷ 10 = 12 km."},
+  {q:"Un listón de 15 dm se une con otro de 25 dm. ¿Cuántos metros mide en total?",
+   o:["40 m","400 m","4 m","0,4 m"],a:2,
+   e:"15 + 25 = 40 dm → 40 ÷ 10 = 4 m."},
+];
+let idx=0,score=0,answered=false;
+function renderQuiz(){
+  if(idx>=QUESTIONS.length){ return; }
+  answered=false;
+  const item=QUESTIONS[idx];
+  $('counter').textContent=`Pregunta ${idx+1} / ${QUESTIONS.length}`;
+  $('score').textContent=`Puntos: ${score}`;
+  $('pbar').style.width=`${(idx/QUESTIONS.length)*100}%`;
+  $('question').textContent=item.q;
+  $('fb').className='fb'; $('fb').textContent='';
+  $('next').classList.add('hidden');
+  $('next').textContent = idx===QUESTIONS.length-1 ? "Ver resultado 🎉" : "Siguiente →";
+  const box=$('opts'); box.innerHTML='';
+  item.o.forEach((txt,i)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=txt; b.onclick=()=>choose(i,b); box.appendChild(b); });
+}
+function choose(i,btn){
+  if(answered) return; answered=true;
+  const item=QUESTIONS[idx]; const all=document.querySelectorAll('.opt');
+  all.forEach(o=>o.disabled=true);
+  if(i===item.a){ btn.classList.add('correct'); score++; $('fb').className='fb ok'; $('fb').innerHTML="✅ ¡Correcto! "+item.e; }
+  else { btn.classList.add('wrong'); all[item.a].classList.add('correct'); $('fb').className='fb no'; $('fb').innerHTML="❌ Casi. "+item.e; }
+  $('score').textContent=`Puntos: ${score}`; $('next').classList.remove('hidden');
+}
+$('next').onclick=()=>{ idx++; if(idx<QUESTIONS.length) renderQuiz(); else endQuiz(); };
+function endQuiz(){
+  $('pbar').style.width='100%'; $('counter').textContent='Finalizado';
+  const pct=Math.round(score/QUESTIONS.length*100);
+  let emoji,msg;
+  if(pct===100){emoji='🏆';msg='¡Perfecto! Dominas las unidades de longitud.';}
+  else if(pct>=70){emoji='🌟';msg='¡Muy bien! Casi lo tienes todo.';}
+  else if(pct>=50){emoji='👍';msg='Buen intento. Repasa la escalera y vuelve a jugar.';}
+  else {emoji='💪';msg='Sigue practicando: recuerda bajar ×10 y subir ÷10.';}
+  $('qgame').innerHTML=`<div class="end"><div class="emoji">${emoji}</div>
+    <div class="score-big">${score}/${QUESTIONS.length}</div>
+    <div class="msg">${msg}</div>
+    <button class="btn" onclick="restartQuiz()">🔄 Jugar de nuevo</button></div>`;
+}
+function restartQuiz(){
+  idx=0;score=0;
+  $('qgame').innerHTML=`<div class="q" id="question"></div>
+    <div class="opts" id="opts"></div><div class="fb" id="fb"></div>
+    <button class="btn hidden" id="next">Siguiente →</button>`;
+  $('next').onclick=()=>{ idx++; if(idx<QUESTIONS.length) renderQuiz(); else endQuiz(); };
+  renderQuiz();
+}
+</script>
+</body>
+</html>
